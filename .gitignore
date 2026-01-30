@@ -1,0 +1,75 @@
+# =====================
+# Django / Python
+# =====================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# =====================
+# Environment / secrets
+# =====================
+.env
+.env.*
+*.env
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# =====================
+# Django stuff
+# =====================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Media (обычно не пушат)
+media/
+
+# Static collected (collectstatic)
+staticfiles/
+
+# =====================
+# Migrations (обычно НЕ игнорят)
+# =====================
+# НЕ трогаем migrations, они нужны в репо
+
+# =====================
+# Testing / coverage
+# =====================
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.tox/
+nosetests.xml
+test-results.xml
+
+# =====================
+# Build / packaging
+# =====================
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# =====================
+# IDE / OS junk
+# =====================
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# =====================
+# Jupyter
+# =====================
+.ipynb_checkpoints/

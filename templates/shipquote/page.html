@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shipping Quote</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; }
+    .row { margin: 10px 0; }
+    select, input { padding: 6px; min-width: 280px; border: 1px solid #000; }
+    button { padding: 6px 14px; border: 1px solid #000; background: #fff; border-radius: 6px; cursor: pointer; }
+    #out { margin-top: 12px; min-height: 20px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Доставка</h1>
+
+  <form id="quoteForm">
+    {% csrf_token %}
+
+    <div class="row">
+      <label>Город доставки</label><br/>
+      <select name="city" id="city">
+        {% if cities %}
+          {% for c in cities %}
+            <option value="{{ c }}" {% if c == default_city %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        {% else %}
+          <option value="">(Список городов недоступен)</option>
+        {% endif %}
+      </select>
+    </div>
+
+    <div class="row">
+      <label>Вес (кг)</label><br/>
+      <input type="number" name="weight" id="weight" step="1" min="1" placeholder="Например, 10" required>
+    </div>
+
+    <button type="submit" id="btn">Рассчитать</button>
+    <div id="out"></div>
+  </form>
+
+  <script>
+    const form = document.getElementById("quoteForm");
+    const out = document.getElementById("out");
+    const btn = document.getElementById("btn");
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+      return "";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      out.className = "";
+      out.textContent = "Считаю...";
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch("{% url 'shipquote:api_quote' %}", {
+          method: "POST",
+          body: new FormData(form),
+          headers: { "X-CSRFToken": getCookie("csrftoken") }
+        });
+
+        const data = await resp.json();
+
+        if (!data.ok) {
+          out.className = "error";
+          out.textContent = data.error || "Ошибка";
+        } else {
+          out.className = "";
+          out.textContent = data.message;
+        }
+      } catch {
+        out.className = "error";
+        out.textContent = "Ошибка запроса. Повторите позже.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
